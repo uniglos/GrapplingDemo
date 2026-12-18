@@ -1,17 +1,27 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(LineRenderer))]
 public class GrapplingGun : MonoBehaviour
 {
-    public LineRenderer lr;
-    private Vector3 grapplePoint;
-    public Transform gunTip, cam, player;
-    private float maxDistance = 100f;
-    private SpringJoint joint;
+
+    public Transform gunTip;
     public float springStrength = 50f;
     public float springDampener = 10f;
     public float springMassScale = 1f;
-    private Vector3 currentGrapplePosition;
+
+    LineRenderer lr;
+    Vector3 grapplePoint;
+    float maxDistance = 100f;
+    SpringJoint joint;
+    Vector3 currentGrapplePosition;
+    Transform cam;
+
+    void Start()
+    {
+        lr = GetComponent<LineRenderer>();
+        cam = Camera.main.transform;
+    }
 
     void Update()
     {
@@ -22,10 +32,10 @@ public class GrapplingGun : MonoBehaviour
             if (Physics.Raycast(cam.position, cam.forward, out hit, maxDistance))
             {
                 grapplePoint = hit.point;
-                joint = player.gameObject.AddComponent<SpringJoint>();
+                joint = gameObject.AddComponent<SpringJoint>();
                 joint.autoConfigureConnectedAnchor = false;
                 joint.connectedAnchor = grapplePoint;
-                float distanceFromPoint = Vector3.Distance(player.position, grapplePoint);
+                float distanceFromPoint = Vector3.Distance(transform.position, grapplePoint);
                 joint.maxDistance = distanceFromPoint * 0.8f;
                 joint.minDistance = distanceFromPoint * 0.25f;
                 joint.spring = springStrength;
@@ -49,5 +59,5 @@ public class GrapplingGun : MonoBehaviour
         lr.SetPosition(0, gunTip.position);
         lr.SetPosition(1, currentGrapplePosition);
     }
-  
+
 }
